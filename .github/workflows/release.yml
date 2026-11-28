@@ -5,15 +5,13 @@
 # Version bump from Conventional Commit subjects since the last tag:
 #   "feat!:" / "BREAKING CHANGE" -> major, "feat:" -> minor, anything else -> patch.
 #
-# Dependabot PRs merged by auto-merge do not trigger push workflows (GitHub suppresses
-# events caused by GITHUB_TOKEN), so the daily schedule releases whatever has landed since.
+# Dependabot merges come from GITHUB_TOKEN, which never fires `push`, so
+# dependabot-merge.yml dispatches this workflow after merging.
 name: Release
 
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "17 14 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -93,7 +91,7 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ env.VERSION }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.licenses=AGPL-3.0-only
             org.opencontainers.image.description=Mint signed Apple Wallet passes: web UI, REST API and MCP server
           cache-from: type=gha
           cache-to: type=gha,mode=max

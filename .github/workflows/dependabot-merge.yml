@@ -1,0 +1,77 @@
+# Merges Dependabot PRs once CI's `test` check has passed, then starts a release so the
+# update ships. Minor and patch updates merge right away; major updates merge after they
+# have been open for MAJOR_WAIT_HOURS, so there is a window to stop one (close the PR or
+# label it `hold`).
+#
+# Merging here rather than with GitHub's auto-merge is deliberate: a merge made with
+# GITHUB_TOKEN never triggers push workflows, so this job dispatches the release itself
+# (workflow_dispatch is the exception to that rule).
+name: Dependabot merge
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: dependabot-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      MAJOR_WAIT_HOURS: "48"
+    steps:
+      - name: Merge ready Dependabot PRs
+        run: |
+          set -euo pipefail
+          merged=0
+          now=$(date +%s)
+          for n in $(gh pr list --author app/dependabot --state open --json number --jq '.[].number'); do
+            pr=$(gh pr view "$n" --json title,body,createdAt,labels,statusCheckRollup)
+            if jq -e '.labels | any(.name == "hold")' <<<"$pr" >/dev/null; then
+              echo "#$n: on hold"; continue
+            fi
+            if ! jq -e '[.statusCheckRollup[] | select(.name == "test")] | any(.conclusion == "SUCCESS")' <<<"$pr" >/dev/null; then
+              echo "#$n: CI has not passed"; continue
+            fi
+            # Major if any "from X to Y" in the title or body changes the leading number.
+            major=false
+            while read -r from to; do
+              [ -z "$from" ] && continue
+              if [ "${from%%[.-]*}" != "${to%%[.-]*}" ]; then major=true; fi
+            done < <(jq -r '.title + "\n" + .body' <<<"$pr" \
+              | grep -oE 'from `?v?[0-9][0-9A-Za-z.+_-]*`? to `?v?[0-9][0-9A-Za-z.+_-]*' \
+              | sed -E 's/from `?v?([^ `]+)`? to `?v?([^ `]+)/\1 \2/' || true)
+            if [ "$major" = true ]; then
+              age=$(( (now - $(date -d "$(jq -r .createdAt <<<"$pr")" +%s)) / 3600 ))
+              if [ "$age" -lt "$MAJOR_WAIT_HOURS" ]; then
+                echo "#$n: major update, open ${age}h of ${MAJOR_WAIT_HOURS}h"; continue
+              fi
+            fi
+            echo "#$n: merging ($(jq -r .title <<<"$pr"))"
+            if gh pr merge "$n" --squash --delete-branch; then
+              merged=$((merged + 1))
+            else
+              echo "#$n: merge refused (conflict or protection); Dependabot will rebase it"
+            fi
+          done
+          if [ "$merged" -gt 0 ]; then
+            gh workflow run release.yml --ref main
+            echo "Merged $merged PR(s); release dispatched."
+          fi

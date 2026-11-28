@@ -115,9 +115,11 @@ With Flux, point an `ImagePolicy` at `ghcr.io/unrealjune/passmint` (semver) and 
 In the OIDC provider, register `https://<host>/auth/callback` as the redirect URI, request the
 `openid profile email` scopes, and include a `groups` claim if you use `oidc.allowedGroups`.
 
-Dependabot opens weekly update PRs; minor and patch ones merge themselves once CI passes, and the
-daily release run ships them.
+Dependabot checks for updates daily. `dependabot-merge.yml` merges a PR once CI passes: minor and
+patch updates right away, major ones after 48 hours open (label a PR `hold` to keep it), and then
+starts a release, so every update ships and deploys on its own.
 
 ## License
 
-MIT
+[AGPL-3.0](LICENSE). If you run a modified Passmint as a network service, offer its users the
+modified source.

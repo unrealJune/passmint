@@ -15,7 +15,7 @@ import {
   Text,
   tokens,
 } from "@fluentui/react-components";
-import { ArrowExitRegular, WalletCreditCardFilled } from "@fluentui/react-icons";
+import { ArrowExitRegular, CodeRegular, WalletCreditCardFilled } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { describeError, loadMe, type Me } from "./api";
 import { ConnectPage } from "./pages/Connect";
@@ -23,6 +23,9 @@ import { PassEditor } from "./pages/PassEditor";
 import { PassList } from "./pages/PassList";
 import { StampPage } from "./pages/Stamp";
 import { navigate, usePath } from "./router";
+
+/** Override at build time (VITE_SOURCE_URL) if you deploy a modified version. */
+const SOURCE_URL = import.meta.env.VITE_SOURCE_URL ?? "https://github.com/unrealJune/passmint";
 
 const useStyles = makeStyles({
   header: {
@@ -144,6 +147,13 @@ export function App() {
           </MenuTrigger>
           <MenuPopover>
             <MenuList>
+              {/* AGPL-3.0 section 13: network users are offered the source. */}
+              <MenuItem
+                icon={<CodeRegular />}
+                onClick={() => window.open(SOURCE_URL, "_blank", "noopener")}
+              >
+                Source code (AGPL)
+              </MenuItem>
               <MenuItem icon={<ArrowExitRegular />} onClick={logout}>
                 Sign out
               </MenuItem>
