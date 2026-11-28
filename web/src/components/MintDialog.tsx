@@ -82,7 +82,7 @@ export function MintDialog({ mint, onClose }: { mint: Mint | null; onClose: () =
               {mint?.download_expires_at
                 ? new Date(mint.download_expires_at).toLocaleString()
                 : "it expires"}
-              ; anyone with it can add the pass.
+              ; it asks for your Passmint sign-in first.
             </Caption1>
             {!!mint?.warnings?.length && (
               <MessageBar intent="warning">

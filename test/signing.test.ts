@@ -118,8 +118,11 @@ describe("minting from a spec", () => {
     expect(json.generic.primaryFields[0]).toMatchObject({ key: "primary_member", value: "Alex" });
     expect(mint.warnings).toEqual([]);
 
-    const byToken = await svc.readMintByToken(new URL(mint.download_url).pathname.slice(3));
+    const token = new URL(mint.download_url).pathname.slice(3);
+    const byToken = await svc.readMintByToken(token, userId);
     expect(byToken.mint.id).toBe(mint.id);
+    const stranger = (await svc.upsertUser({ sub: "sub-x", username: "stranger" })).id;
+    await expect(svc.readMintByToken(token, stranger)).rejects.toMatchObject({ status: 404 });
   });
 
   it("refuses a spec without an icon, or images the style cannot show", async () => {
@@ -224,5 +227,27 @@ describe("upload links", () => {
     await expect(svc.completeUpload(token, Buffer.from("hello"))).rejects.toThrow(
       /not a readable image/,
     );
+  });
+});
+
+describe("cleanup", () => {
+  it("drops OAuth registrations nobody consented to within a day, keeps used ones", async () => {
+    const db = svc.deps.db;
+    await db.query(
+      `INSERT INTO oauth_clients (client_id, info, created_at) VALUES
+       ('mcpc_stale', '{}', now() - interval '2 days'),
+       ('mcpc_fresh', '{}', now()),
+       ('mcpc_used', '{}', now() - interval '2 days')`,
+    );
+    await db.query(
+      `INSERT INTO oauth_tokens (token_hash, kind, client_id, user_id, scopes, expires_at)
+       VALUES ('h', 'refresh', 'mcpc_used', $1, 'passmint', now() + interval '1 day')`,
+      [userId],
+    );
+    await svc.cleanup();
+    const left = await db.query<{ client_id: string }>(
+      "SELECT client_id FROM oauth_clients WHERE client_id LIKE 'mcpc_%' ORDER BY client_id",
+    );
+    expect(left.map((r) => r.client_id)).toEqual(["mcpc_fresh", "mcpc_used"]);
   });
 });

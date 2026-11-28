@@ -18,7 +18,9 @@ Uploading: upload_file returns a curl command with a single-use link that is val
 shell. If you have no shell, pass data_base64 instead (small files only).
 
 mint_pass and stamp_pass return a download_url. Opening it in Safari on an iPhone offers "Add to Apple Wallet";
-send it to the person the pass is for. Links last about a week; list_passes or mint again for a fresh one.`;
+opening it signs in to Passmint first, and only the account that minted the pass can download it, so
+mint passes from the account of the person who will add them. Links last about a week; list_passes
+or mint again for a fresh one. With a bearer token you can also GET the download_url directly.`;
 
 function ok(value: unknown): CallToolResult {
   return { content: [{ type: "text", text: JSON.stringify(value, null, 2) }] };

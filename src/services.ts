@@ -542,15 +542,14 @@ export class Services {
     return { mint: normalizeMint(mint), data };
   }
 
-  async readMintByToken(token: string) {
+  /**
+   * Download links are both a capability (signed, expiring) and owner-only: the caller must be
+   * signed in as the user who minted the pass. Anyone else gets the same 404 as a deleted pass.
+   */
+  async readMintByToken(token: string, userId: string) {
     const claims = verifyToken<{ m: string; e: number }>(this.config.secret, "d", token);
     if (!claims) throw new UserError("download link is invalid or expired", 403);
-    const rows = await this.deps.db.query<{ user_id: string }>(
-      "SELECT user_id FROM mints WHERE id = $1",
-      [claims.m],
-    );
-    if (!rows[0]) throw new UserError("this pass was deleted", 404);
-    return this.readMint(rows[0].user_id, claims.m);
+    return this.readMint(userId, claims.m);
   }
 
   async deleteMint(userId: string, id: string): Promise<boolean> {
@@ -570,6 +569,13 @@ export class Services {
     await db.query("DELETE FROM oauth_codes WHERE expires_at < now()");
     await db.query("DELETE FROM oauth_tokens WHERE expires_at < now()");
     await db.query("DELETE FROM assets WHERE status = 'pending' AND expires_at < now()");
+    // Registration is open (MCP clients self-register), so drop registrations that never
+    // got a user's consent within a day.
+    await db.query(
+      `DELETE FROM oauth_clients c WHERE c.created_at < now() - interval '1 day'
+       AND NOT EXISTS (SELECT 1 FROM oauth_tokens t WHERE t.client_id = c.client_id)
+       AND NOT EXISTS (SELECT 1 FROM oauth_codes o WHERE o.client_id = c.client_id)`,
+    );
   }
 }
 

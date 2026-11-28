@@ -137,7 +137,22 @@ export function createApp({ services, webDist }: AppOptions) {
   app.get(
     "/d/:token",
     wrap(async (req, res) => {
-      const { mint, data } = await services.readMintByToken(param(req, "token"));
+      let userId = req.user?.id;
+      if (req.headers.authorization?.toLowerCase().startsWith("bearer ")) {
+        try {
+          const auth = await oauth.verifyAccessToken(req.headers.authorization.slice(7).trim());
+          userId = typeof auth.extra?.userId === "string" ? auth.extra.userId : undefined;
+        } catch {
+          res.status(401).json({ error: "invalid bearer token" });
+          return;
+        }
+      }
+      if (!userId) {
+        // Safari on the phone signs in through Authentik, then lands back here and gets the pass.
+        res.redirect(302, `/auth/login?next=${encodeURIComponent(req.originalUrl)}`);
+        return;
+      }
+      const { mint, data } = await services.readMintByToken(param(req, "token"), userId);
       res.setHeader("Content-Type", "application/vnd.apple.pkpass");
       res.setHeader(
         "Content-Disposition",

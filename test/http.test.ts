@@ -176,13 +176,29 @@ describe("REST API", () => {
       headers: auth,
     });
     const { mint } = await json(minted);
-    const download = await fetch(mint.download_url);
+    // Download links need the owner's login: no session bounces to Authentik first.
+    const anonymous = await fetch(mint.download_url, { redirect: "manual" });
+    expect(anonymous.status).toBe(302);
+    expect(anonymous.headers.get("location")).toContain("/auth/login?next=%2Fd%2F");
+    expect((await browser.fetch(mint.download_url)).status).toBe(200);
+    sub = "someone-else";
+    try {
+      const { browser: stranger } = await login();
+      expect((await stranger.fetch(mint.download_url)).status).toBe(404);
+    } finally {
+      sub = "authentik-user-1";
+    }
+    expect(
+      (await fetch(mint.download_url, { headers: { authorization: "Bearer pm_wrong" } })).status,
+    ).toBe(401);
+
+    const download = await fetch(mint.download_url, { headers: auth });
     expect(download.status).toBe(200);
     expect(download.headers.get("content-type")).toBe("application/vnd.apple.pkpass");
     expect(download.headers.get("content-disposition")).toContain("Climbing-gym-membership.pkpass");
     expect((await download.arrayBuffer()).byteLength).toBe(mint.size);
 
-    const tampered = await fetch(`${mint.download_url.slice(0, -2)}xx`);
+    const tampered = await fetch(`${mint.download_url.slice(0, -2)}xx`, { headers: auth });
     expect(tampered.status).toBe(403);
 
     // Assets are served sandboxed, so an uploaded SVG cannot script our origin.
@@ -344,7 +360,7 @@ describe("MCP over OAuth", () => {
   });
 
   it("registers, consents, and mints a pass through the tools", async () => {
-    const { client, refreshToken, clientId } = await connect();
+    const { client, accessToken, refreshToken, clientId } = await connect();
     const tools = (await client.listTools()).tools.map((t) => t.name).sort();
     expect(tools).toEqual([
       "delete",
@@ -395,7 +411,10 @@ describe("MCP over OAuth", () => {
       await client.callTool({ name: "mint_pass", arguments: { pass_id: saved.pass.id } }),
     );
     expect(minted.download_url).toContain("/d/");
-    expect((await fetch(minted.download_url)).status).toBe(200);
+    expect(
+      (await fetch(minted.download_url, { headers: { authorization: `Bearer ${accessToken}` } }))
+        .status,
+    ).toBe(200);
 
     const listed = parse(
       await client.callTool({ name: "list_passes", arguments: { pass_id: saved.pass.id } }),
