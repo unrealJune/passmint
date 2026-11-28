@@ -2,11 +2,39 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eef2f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a161e" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Mint signed Apple Wallet passes." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Passmint" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>Passmint</title>
-    <style>html,body,#root{margin:0;min-height:100%}body{background:#f5f5f5}@media (prefers-color-scheme:dark){body{background:#1f1f1f}}</style>
+    <style>
+      /* Shoreline ground: never flat, a quiet 22px dot lattice over the page colour. */
+      html, body, #root { margin: 0; min-height: 100%; }
+      body {
+        background-color: #eef2f5;
+        background-image: radial-gradient(circle, rgba(21, 38, 51, 0.09) 1px, transparent 1.6px);
+        background-size: 22px 22px;
+        background-attachment: fixed;
+        -webkit-tap-highlight-color: transparent;
+      }
+      ::selection { background: rgba(17, 107, 115, 0.22); color: #0d1c27; }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #0a161e;
+          background-image: radial-gradient(circle, rgba(128, 184, 174, 0.12) 1px, transparent 1.6px);
+        }
+        ::selection { background: rgba(128, 184, 174, 0.35); color: #f2f5ec; }
+      }
+      * { scrollbar-width: thin; scrollbar-color: #468287 transparent; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
