@@ -63,5 +63,8 @@
     "type": "git",
     "url": "https://github.com/unrealJune/passmint.git"
   },
-  "homepage": "https://github.com/unrealJune/passmint"
+  "homepage": "https://github.com/unrealJune/passmint",
+  "overrides": {
+    "joi": "17.13.9"
+  }
 }
