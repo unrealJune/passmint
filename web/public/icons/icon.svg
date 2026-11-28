@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Passmint</title>
+<rect width="512" height="512" fill="#0a161e"/>
+<g fill="#80b8ae" fill-opacity="0.12"><circle cx="44" cy="44" r="4"/><circle cx="468" cy="44" r="4"/><circle cx="44" cy="468" r="4"/><circle cx="468" cy="468" r="4"/></g>
+<rect x="132" y="120" width="248" height="272" rx="18" fill="#112e3f" stroke="#a8ddd2" stroke-opacity="0.5" stroke-width="4"/>
+<path d="M132 186h248" stroke="#a8ddd2" stroke-opacity="0.3" stroke-width="3"/>
+<g><circle cx="176" cy="153" r="11" fill="#a8ddd2"/><circle cx="208" cy="153" r="11" fill="#80b8ae"/><circle cx="240" cy="153" r="11" fill="#468287"/></g>
+<g fill="#cfd9ca"><circle cx="180" cy="240" r="10"/><circle cx="212" cy="240" r="10"/><circle cx="244" cy="240" r="10"/><circle cx="276" cy="240" r="10" fill-opacity="0.35"/></g>
+<g fill="#a8ddd2"><circle cx="180" cy="272" r="10" fill-opacity="0.35"/><circle cx="212" cy="272" r="10"/><circle cx="244" cy="272" r="10"/><circle cx="276" cy="272" r="10"/><circle cx="308" cy="272" r="10"/></g>
+<rect x="268" y="312" width="72" height="44" rx="6" fill="none" stroke="#80b8ae" stroke-width="4"/>
+<path d="M282 324v20M292 324v20M300 324v20M312 324v20M320 324v20M328 324v20" stroke="#80b8ae" stroke-width="4"/>
+</svg>

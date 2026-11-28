@@ -115,7 +115,7 @@ export function PassList() {
             <div
               className={styles.swatch}
               style={{
-                background: p.spec.backgroundColor ?? "#0f6cbd",
+                background: p.spec.backgroundColor ?? "#112e3f",
                 color: p.spec.foregroundColor ?? "#fff",
               }}
             >

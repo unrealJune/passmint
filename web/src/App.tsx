@@ -15,7 +15,16 @@ import {
   Text,
   tokens,
 } from "@fluentui/react-components";
-import { ArrowExitRegular, CodeRegular, WalletCreditCardFilled } from "@fluentui/react-icons";
+import {
+  ArrowExitRegular,
+  CodeRegular,
+  DocumentSignatureFilled,
+  DocumentSignatureRegular,
+  PlugConnectedFilled,
+  PlugConnectedRegular,
+  WalletCreditCardFilled,
+  WalletCreditCardRegular,
+} from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { describeError, loadMe, type Me } from "./api";
 import { ConnectPage } from "./pages/Connect";
@@ -32,15 +41,22 @@ const useStyles = makeStyles({
     display: "flex",
     alignItems: "center",
     gap: tokens.spacingHorizontalL,
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXL}`,
-    backgroundColor: tokens.colorNeutralBackground1,
+    // Installed on a phone the header runs under the status bar, so it pads by the safe area.
+    paddingTop: `calc(${tokens.spacingVerticalS} + env(safe-area-inset-top))`,
+    paddingBottom: tokens.spacingVerticalS,
+    paddingLeft: `calc(${tokens.spacingHorizontalXL} + env(safe-area-inset-left))`,
+    paddingRight: `calc(${tokens.spacingHorizontalXL} + env(safe-area-inset-right))`,
+    // Shoreline's island material: translucent ground, blur, a hairline edge.
+    backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralBackground1} 82%, transparent)`,
+    backdropFilter: "blur(16px) saturate(1.2)",
     borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
     position: "sticky",
     top: 0,
     zIndex: 10,
     flexWrap: "wrap",
     "@media (max-width: 600px)": {
-      padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+      paddingLeft: `calc(${tokens.spacingHorizontalM} + env(safe-area-inset-left))`,
+      paddingRight: `calc(${tokens.spacingHorizontalM} + env(safe-area-inset-right))`,
     },
   },
   brand: {
@@ -48,15 +64,40 @@ const useStyles = makeStyles({
     alignItems: "center",
     gap: tokens.spacingHorizontalS,
     cursor: "pointer",
+    color: "inherit",
+    textDecoration: "none",
   },
   brandIcon: { color: tokens.colorBrandForeground1, fontSize: "28px" },
+  brandName: { color: tokens.colorNeutralForeground1, letterSpacing: "0.01em" },
   spacer: { flexGrow: 1 },
+  topTabs: { "@media (max-width: 600px)": { display: "none" } },
+  // On a phone the sections move to a bottom tab bar, the way an installed app reads.
+  bottomBar: {
+    display: "none",
+    "@media (max-width: 600px)": {
+      display: "flex",
+      justifyContent: "space-around",
+      position: "fixed",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      zIndex: 10,
+      paddingBottom: "env(safe-area-inset-bottom)",
+      backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralBackground1} 86%, transparent)`,
+      backdropFilter: "blur(16px) saturate(1.2)",
+      borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
+    },
+  },
+  bottomTab: { flexGrow: 1, justifyContent: "center", minHeight: "52px" },
   main: {
     maxWidth: "1200px",
     margin: "0 auto",
     padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalXL}`,
+    paddingBottom: `calc(${tokens.spacingVerticalXXXL} + env(safe-area-inset-bottom))`,
     "@media (max-width: 600px)": {
       padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalM}`,
+      // Clear the bottom tab bar.
+      paddingBottom: `calc(${tokens.spacingVerticalXXXL} + 52px + env(safe-area-inset-bottom))`,
     },
   },
   center: { display: "grid", placeItems: "center", minHeight: "60vh" },
@@ -75,7 +116,13 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadMe().then(setMe, (e) => setError(describeError(e)));
+    loadMe().then(setMe, (e) =>
+      setError(
+        navigator.onLine
+          ? describeError(e)
+          : "You're offline. Passmint needs a connection to sign in and mint passes.",
+      ),
+    );
   }, []);
 
   if (error) {
@@ -103,6 +150,9 @@ export function App() {
   else if (path.startsWith("/connect")) page = <ConnectPage me={me} />;
   else page = <PassList />;
 
+  const goTo = (value: unknown) => navigate(value === "passes" ? "/" : `/${String(value)}`);
+  const current = section(path);
+
   const logout = () => {
     const form = document.createElement("form");
     form.method = "post";
@@ -123,13 +173,14 @@ export function App() {
           }}
         >
           <WalletCreditCardFilled className={styles.brandIcon} />
-          <Text weight="semibold" size={500}>
+          <Text weight="semibold" size={500} className={styles.brandName}>
             Passmint
           </Text>
         </a>
         <TabList
-          selectedValue={section(path)}
-          onTabSelect={(_, d) => navigate(d.value === "passes" ? "/" : `/${String(d.value)}`)}
+          className={styles.topTabs}
+          selectedValue={current}
+          onTabSelect={(_, d) => goTo(d.value)}
         >
           <Tab value="passes">Passes</Tab>
           <Tab value="stamp">Stamp</Tab>
@@ -162,6 +213,37 @@ export function App() {
         </Menu>
       </header>
       <main className={styles.main}>{page}</main>
+      <nav className={styles.bottomBar} aria-label="Sections">
+        <TabList
+          selectedValue={current}
+          onTabSelect={(_, d) => goTo(d.value)}
+          vertical={false}
+          size="large"
+          style={{ width: "100%" }}
+        >
+          <Tab
+            className={styles.bottomTab}
+            value="passes"
+            icon={current === "passes" ? <WalletCreditCardFilled /> : <WalletCreditCardRegular />}
+          >
+            Passes
+          </Tab>
+          <Tab
+            className={styles.bottomTab}
+            value="stamp"
+            icon={current === "stamp" ? <DocumentSignatureFilled /> : <DocumentSignatureRegular />}
+          >
+            Stamp
+          </Tab>
+          <Tab
+            className={styles.bottomTab}
+            value="connect"
+            icon={current === "connect" ? <PlugConnectedFilled /> : <PlugConnectedRegular />}
+          >
+            Connect
+          </Tab>
+        </TabList>
+      </nav>
     </>
   );
 }

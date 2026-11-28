@@ -1,7 +1,9 @@
-import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-components";
+import { FluentProvider } from "@fluentui/react-components";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { registerServiceWorker } from "./pwa";
+import { shorelineNight, shorelinePaper } from "./theme";
 
 function useDarkMode() {
   const query = window.matchMedia("(prefers-color-scheme: dark)");
@@ -17,7 +19,10 @@ function useDarkMode() {
 function Root() {
   const dark = useDarkMode();
   return (
-    <FluentProvider theme={dark ? webDarkTheme : webLightTheme} style={{ minHeight: "100vh" }}>
+    <FluentProvider
+      theme={dark ? shorelineNight : shorelinePaper}
+      style={{ minHeight: "100vh", background: "transparent" }}
+    >
       <App />
     </FluentProvider>
   );
@@ -31,3 +36,5 @@ if (root) {
     </StrictMode>,
   );
 }
+
+registerServiceWorker();

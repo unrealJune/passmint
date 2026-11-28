@@ -132,7 +132,7 @@ const useStyles = makeStyles({
   },
   three: {
     display: "grid",
-    gridTemplateColumns: "repeat(3, 1fr)",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
     gap: tokens.spacingHorizontalM,
     "@media (max-width: 600px)": { gridTemplateColumns: "1fr" },
   },
@@ -181,7 +181,8 @@ function ColorInput({
         <Input
           value={value ?? ""}
           onChange={(_, d) => onChange(d.value)}
-          style={{ minWidth: 0, flexGrow: 1 }}
+          root={{ style: { minWidth: 0, flexGrow: 1 } }}
+          input={{ style: { minWidth: 0 } }}
         />
       </div>
     </FluentField>
