@@ -1,0 +1,10 @@
+node_modules
+dist
+web/dist
+.data
+*.p12
+*.pem
+.env
+coverage
+.claude
+!certs/AppleWWDRCAG4.pem

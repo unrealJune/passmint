@@ -1,0 +1,11 @@
+apiVersion: v2
+name: passmint
+description: Mint signed Apple Wallet passes with a web UI, REST API and MCP server behind OIDC.
+type: application
+# CI sets version and appVersion to the release version; the image tag defaults to appVersion.
+version: 0.0.0
+appVersion: "0.0.0"
+home: https://github.com/unrealJune/passmint
+sources:
+  - https://github.com/unrealJune/passmint
+keywords: [apple-wallet, pkpass, passkit, mcp, oidc]

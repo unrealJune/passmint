@@ -1,0 +1,77 @@
+image:
+  repository: ghcr.io/unrealjune/passmint
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Public origin, no trailing slash. OIDC redirects to <publicUrl>/auth/callback.
+publicUrl: https://pass.example.com
+
+oidc:
+  issuer: "" # e.g. https://auth.example.com/application/o/passmint/
+  clientId: ""
+  # Users must be in one of these groups (the id_token `groups` claim). Empty allows everyone.
+  allowedGroups: []
+
+apple:
+  teamId: "" # 10 characters, from the Apple developer Membership page
+  passTypeId: "" # e.g. pass.com.example.passmint; must match the certificate
+
+# Secret with keys: secret-key, oidc-client-secret, and optionally database-url
+# (omit database-url to use the embedded PGlite database on the data volume).
+existingSecret: passmint-secrets
+
+signer:
+  # Secret with keys: signer.p12 (Pass Type ID certificate + private key) and password.
+  existingSecret: passmint-signer
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: ""
+  size: 5Gi
+  accessMode: ReadWriteOnce
+
+# Extra environment, e.g. S3 storage (S3_BUCKET, S3_ENDPOINT, ...) or DOWNLOAD_TTL_SECONDS.
+extraEnv: []
+extraEnvFrom: []
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: pass.example.com
+  tls: []
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
